@@ -20,6 +20,43 @@ validator_bls_sync_files:
 # role: ethpandaops.general.ethereum_node
 ethereum_node_cl: lighthouse
 
+# role: ethpandaops.general.xatu_sentry
+# There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
+# Preserve the effective role config and beacon v0.71.0 default subscriptions,
+# adding the payload topics supported by Lighthouse (including the observer).
+# Keep the existing unfiltered output so these events can reach Xatu.
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+    beaconSubscriptions:
+      - attestation
+      - single_attestation
+      - block
+      - block_gossip
+      - chain_reorg
+      - finalized_checkpoint
+      - head
+      - voluntary_exit
+      - contribution_and_proof
+      - blob_sidecar
+      - execution_payload
+      - execution_payload_gossip
+      - execution_payload_available
+  beaconCommittees:
+    enabled: true
+  outputs:
+    - name: grpc
+      type: xatu
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
 # role: ethpandaops.general.lighthouse
 lighthouse_container_name: beacon
 lighthouse_validator_container_name: validator
