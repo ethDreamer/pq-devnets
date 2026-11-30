@@ -50,6 +50,9 @@
       tags: [init-server, docker_network]
     - role: ethpandaops.general.node_exporter
       tags: [init-server, node_exporter]
+    - role: ethpandaops.general.chrony_exporter
+      when: chrony_exporter_enabled | default(false) | bool
+      tags: [init-server, chrony_exporter]
     - role: ethpandaops.general.prometheus
       tags: [init-server, prometheus]
     - role: ethpandaops.general.vector

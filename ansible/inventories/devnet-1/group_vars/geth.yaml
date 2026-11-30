@@ -31,6 +31,10 @@ geth_container_command_extra_args:
 
 geth_container_pull: true
 
+# Monitor the existing host Chrony daemon; expose metrics only on the Docker bridge.
+chrony_exporter_enabled: true
+chrony_exporter_listen_address: "172.17.0.1:9123"
+
 prometheus_config: |
   global:
     scrape_interval: 30s
@@ -61,6 +65,14 @@ prometheus_config: |
       metrics_path: "/metrics"
       static_configs:
         - targets: ["localhost:9090"]
+          labels:
+            instance: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
+    - job_name: "chrony"
+      scrape_interval: 10s
+      scrape_timeout: 5s
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["{{ chrony_exporter_listen_address }}"]
           labels:
             instance: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
     - job_name: "node"
