@@ -46,6 +46,9 @@ lodestar_validator_container_volumes:
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
   - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
 lodestar_validator_container_command_extra_args:
+  - --metrics
+  - --metrics.address=0.0.0.0
+  - --metrics.port={{ ethereum_node_cl_ports_metrics }}
   - --paramsFile=/network-config/config.yaml
   - --graffiti={{ inventory_hostname }}
   - --vrfStateUrl={{ pq_vrf_state_path }}

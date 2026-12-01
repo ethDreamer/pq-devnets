@@ -99,3 +99,12 @@ prometheus_config: |
         - targets: ["execution:{{ ethereum_node_el_ports_metrics }}"]
           labels:
             instance: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
+  {% if ethereum_node_cl_validator_enabled | bool and ethereum_node_cl in ['lighthouse', 'prysm', 'lodestar', 'ethlambda'] %}
+    - job_name: "validator_client"
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["{{ vars[ethereum_node_cl + '_validator_container_name'] }}:{{ ethereum_node_cl_ports_metrics }}"]
+          labels:
+            instance: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
+            node_id: "{{ inventory_hostname }}"
+  {% endif %}
