@@ -61,8 +61,8 @@ prometheus_config: |
         username: {{ prometheus_remote_write_username }}
         password: {{ prometheus_remote_write_password }}
   scrape_configs:
-  {% if ethereum_node_xatu_sentry_enabled | bool and ethereum_node_cl in ['lighthouse', 'prysm'] %}
-    # PQ OTLP receiver and output queue/export health on the private Docker network.
+  {% if ethereum_node_xatu_sentry_enabled | bool %}
+    # Sentry queue/export and enabled receiver health on the private Docker network.
     - job_name: "xatu_sentry"
       metrics_path: "/metrics"
       static_configs:
