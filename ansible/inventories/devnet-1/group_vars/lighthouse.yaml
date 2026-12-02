@@ -65,13 +65,21 @@ xatu_sentry_config: |
 lighthouse_container_name: beacon
 lighthouse_validator_container_name: validator
 lighthouse_container_image: "{{ default_ethereum_client_images.lighthouse }}"
+# Set only per host after verifying that every applicable API publication comes
+# from the named producer association. The shared external API is not proof of
+# origin; leave empty on observers and shared/relay APIs. See docs/lighthouse-cl.md.
+lighthouse_cl_producer_ref: ""
+lighthouse_cl_resource_attributes: >-
+  {{ 'eth.node.id=' ~ inventory_hostname
+     ~ (',eth.cl.producer.ref=' ~ lighthouse_cl_producer_ref
+        if lighthouse_cl_producer_ref | length > 0 and ethereum_node_cl_validator_enabled | bool else '') }}
 lighthouse_container_env:
   VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
-  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+  OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -92,7 +100,7 @@ lighthouse_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --allow-insecure-genesis-sync
   - --subscribe-all-subnets
-  - --telemetry-events=pq
+  - --telemetry-events=pq,cl
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
