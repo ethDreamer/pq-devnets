@@ -50,6 +50,8 @@ xatu_sentry_config: |
     enabled: true
   otlp:
     enabled: true
+    metricNamePrefixes:
+      - eth.cl.gossip.
   outputs:
     - name: grpc
       type: xatu

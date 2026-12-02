@@ -1,0 +1,13 @@
+# role: ethpandaops.general.lighthouse
+lighthouse_container_env:
+  VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
+  VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
+  LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
+  OTEL_METRIC_EXPORT_INTERVAL: "100"
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+lighthouse_container_command_extra_args: >-
+  {{ lighthouse_container_command_extra_simple_args | reject('eq', '--telemetry-events=pq') | list + ['--telemetry-events=pq,bandwidth'] }}
