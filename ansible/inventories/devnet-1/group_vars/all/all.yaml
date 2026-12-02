@@ -222,7 +222,9 @@ gen_kubernetes_config_powfaucet_replicas:
   faucet: 0
 
 # role: ethpandaops.general.xatu_sentry
-xatu_sentry_container_image: "{{ default_tooling_images.xatu_sentry }}"
+xatu_sentry_container_image: "{{ pq_bandwidth_pilot_xatu_image if pq_bandwidth_pilot_active | bool else default_tooling_images.xatu_sentry }}"
+xatu_sentry_container_ports: >-
+  {{ ['127.0.0.1:' ~ (pq_bandwidth_pilot_otlp_port | string) ~ ':4317'] if pq_bandwidth_pilot_active | bool else [] }}
 xatu_sentry_config_name: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
 # Per-devnet xatu pipeline (mca-xatu-devnets in platform): the ingest host is
 # derived from the network name so new devnets need no wiring here.

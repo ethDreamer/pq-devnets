@@ -1,0 +1,26 @@
+# Default-off pilot. Fill verified image digests and deployment metadata before enabling.
+# See docs/bandwidth-pilot.md for receiver-first rollout and validation.
+pq_bandwidth_pilot_enabled: false
+pq_bandwidth_pilot_hosts:
+  - lighthouse-geth-1
+  - lighthouse-geth-observe-1
+pq_bandwidth_pilot_active: >-
+  {{ pq_bandwidth_pilot_enabled | bool and inventory_hostname in pq_bandwidth_pilot_hosts }}
+pq_bandwidth_pilot_receiver_ready: false
+pq_bandwidth_pilot_lighthouse_image: ""
+pq_bandwidth_pilot_xatu_image: ""
+pq_bandwidth_pilot_brakebear_image: ""
+pq_bandwidth_pilot_brakebear_revision: ""
+pq_bandwidth_pilot_deployment_ref: ""
+# This is the genesis_validators_root in network-configs/devnet-1/parsed/parsedConsensusGenesis.json.
+pq_bandwidth_pilot_genesis_validators_root: "0x3bf106bd27770349630df08783afd0c1e5e5019f1cb232d0a5d00575d3795c60"
+# Match the existing Prometheus/Chrony instance identity, not the BN process UUID.
+pq_bandwidth_pilot_host_id: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
+pq_bandwidth_pilot_host_interfaces: "{{ [ansible_default_ipv4.interface] }}"
+# Brakebear uses host networking. Publish gRPC on loopback, not the public interface.
+pq_bandwidth_pilot_otlp_port: 14317
+# Prometheus is in Docker, so bind health only to the existing private Docker bridge.
+pq_bandwidth_pilot_metrics_address: "172.17.0.1:9106"
+# Optional deployment facts. Empty values remain unknown; never infer a provider cap.
+pq_bandwidth_pilot_instance_id: ""
+pq_bandwidth_pilot_instance_type: ""

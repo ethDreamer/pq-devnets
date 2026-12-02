@@ -13,6 +13,14 @@ ethereum_el_bootnodes: >-
 ethereum_node_xatu_sentry_enabled: true
 
 # role: ethpandaops.general.brakebear
+brakebear_container_image: "{{ pq_bandwidth_pilot_brakebear_image if pq_bandwidth_pilot_active | bool else 'ghcr.io/ethpandaops/brakebear:latest' }}"
+brakebear_container_env: >-
+  {{ {
+    'OTEL_EXPORTER_OTLP_LOGS_ENDPOINT': 'http://127.0.0.1:' ~ (pq_bandwidth_pilot_otlp_port | string),
+    'OTEL_EXPORTER_OTLP_LOGS_PROTOCOL': 'grpc',
+    'OTEL_EXPORTER_OTLP_LOGS_COMPRESSION': 'gzip',
+    'OTEL_EXPORTER_OTLP_LOGS_TIMEOUT': '1000'
+  } if pq_bandwidth_pilot_active | bool else {} }}
 brakebear_download_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '100Mbps') }}"
 brakebear_upload_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '50Mbps') }}"
 brakebear_config: |
@@ -32,7 +40,35 @@ brakebear_config: |
         private-networks: true
         docker-networks:
           names: ["*"]
-
+  {% if pq_bandwidth_pilot_active | bool %}
+  observation:
+    enabled: true
+    collect_only: false
+    host_id: {{ pq_bandwidth_pilot_host_id | to_json }}
+    network: {{ ethereum_network_name | to_json }}
+    genesis_validators_root: {{ pq_bandwidth_pilot_genesis_validators_root | to_json }}
+    instrumentation_revision: {{ pq_bandwidth_pilot_brakebear_revision | to_json }}
+    deployment_ref: {{ pq_bandwidth_pilot_deployment_ref | to_json }}
+    self_container: {{ brakebear_container_name | to_json }}
+    host_namespace: /proc/1/ns/net
+    host_interfaces: {{ pq_bandwidth_pilot_host_interfaces | to_json }}
+    metrics_address: {{ pq_bandwidth_pilot_metrics_address | to_json }}
+    provider: {{ cloud | default('') | to_json }}
+    region: {{ cloud_region | default('') | to_json }}
+    instance_id: {{ pq_bandwidth_pilot_instance_id | to_json }}
+    instance_type: {{ pq_bandwidth_pilot_instance_type | to_json }}
+    services:
+      - id: beacon
+        node_id: {{ inventory_hostname | to_json }}
+        role: beacon
+        container_name: {{ lighthouse_container_name | to_json }}
+        interfaces: []
+      - id: execution
+        node_id: {{ inventory_hostname | to_json }}
+        role: execution
+        container_name: {{ geth_container_name | to_json }}
+        interfaces: []
+  {% endif %}
 
 # role: ethpandaops.general.prometheus
 prometheus_remote_push_url: https://victoriametrics-public.analytics.production.platform.ethpandaops.io/insert/1/prometheus

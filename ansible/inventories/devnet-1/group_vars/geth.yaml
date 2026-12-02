@@ -61,6 +61,16 @@ prometheus_config: |
         username: {{ prometheus_remote_write_username }}
         password: {{ prometheus_remote_write_password }}
   scrape_configs:
+  {% if pq_bandwidth_pilot_active | bool %}
+    - job_name: "brakebear_observation"
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["{{ pq_bandwidth_pilot_metrics_address }}"]
+          labels:
+            instance: "{{ pq_bandwidth_pilot_host_id }}"
+            node_id: "{{ inventory_hostname }}"
+            service: "brakebear-observer"
+  {% endif %}
   {% if ethereum_node_xatu_sentry_enabled | bool %}
     # Sentry queue/export and enabled receiver health on the private Docker network.
     - job_name: "xatu_sentry"
