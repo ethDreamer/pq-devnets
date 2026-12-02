@@ -28,7 +28,6 @@ manager = VariableManager(loader=loader, inventory=inventory)
 PILOT = {"lighthouse-geth-1", "lighthouse-geth-observe-1"}
 FIXTURE_PINS = {
     "pq_bandwidth_pilot_receiver_ready": True,
-    "pq_bandwidth_pilot_lighthouse_image": "fixture/lighthouse@sha256:" + "1" * 64,
     "pq_bandwidth_pilot_brakebear_image": "fixture/brakebear@sha256:" + "2" * 64,
     "pq_bandwidth_pilot_xatu_image": "fixture/xatu@sha256:" + "3" * 64,
     "pq_bandwidth_pilot_brakebear_revision": "4" * 40,
@@ -55,7 +54,7 @@ def render(hostname, enabled):
             "brakebear_container_image", "xatu_sentry_container_image", "xatu_sentry_container_ports",
             "prometheus_config"]
     if hostname.startswith("lighthouse-"):
-        keys += ["lighthouse_validator_container_image", "lighthouse_container_image", "lighthouse_container_command_extra_args",
+        keys += ["lighthouse_container_image", "lighthouse_container_command_extra_args",
                  "lighthouse_validator_container_command_extra_args", "lighthouse_container_env",
                  "lighthouse_validator_container_env", "xatu_sentry_config"]
     # Some VC args reference existing cache-path lookups irrelevant to this test.
@@ -101,10 +100,14 @@ for host in ["lighthouse-geth-1", "lighthouse-geth-observe-1", "lighthouse-geth-
     assert on["brakebear_container_env"]["OTEL_EXPORTER_OTLP_LOGS_ENDPOINT"] == "http://127.0.0.1:14317"
     assert on["brakebear_container_env"]["OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"] == "grpc"
     args = on["lighthouse_container_command_extra_args"]
-    assert "--telemetry-events=pq,cl,bandwidth" in args
+    assert args == off["lighthouse_container_command_extra_args"]
+    assert on["lighthouse_container_image"] == off["lighthouse_container_image"]
     assert len([arg for arg in args if arg.startswith("--telemetry-events=")]) == 1
-    assert [arg.replace("pq,cl,bandwidth", "pq") for arg in args] == off["lighthouse_container_command_extra_args"]
-    assert on["lighthouse_validator_container_image"] == off["lighthouse_validator_container_image"]
+    expected = "pq,bandwidth" if host == "lighthouse-geth-1" else "pq"
+    assert "--telemetry-events=" + expected in args
+    if host == "lighthouse-geth-1":
+        assert on["lighthouse_container_env"]["OTEL_METRIC_EXPORT_INTERVAL"] == "100"
+        assert on["lighthouse_container_env"]["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"] == "http://xatu-sentry:4317"
     assert on["lighthouse_validator_container_command_extra_args"] == off["lighthouse_validator_container_command_extra_args"]
     assert "--telemetry-events=pq" in on["lighthouse_validator_container_command_extra_args"]
     assert on["lighthouse_container_env"] == off["lighthouse_container_env"]

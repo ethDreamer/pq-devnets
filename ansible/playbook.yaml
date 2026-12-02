@@ -12,7 +12,7 @@
       when: devnet_name | default('') == 'template'
       tags: always
 
-# Validate default-off bandwidth pilot before any host mutation. The imported play
+# Validate default-off Brakebear observation pilot before any host mutation. The imported play
 # is inert for other devnets and when the pilot is disabled.
 - import_playbook: bandwidth_pilot_preflight.yaml
 

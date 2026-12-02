@@ -1,4 +1,5 @@
-# Default-off pilot. Fill verified image digests and deployment metadata before enabling.
+# Default-off Brakebear-only pilot. Existing client metrics settings remain unchanged.
+# Fill verified receiver/collector image digests and deployment metadata before enabling.
 # See docs/bandwidth-pilot.md for receiver-first rollout and validation.
 pq_bandwidth_pilot_enabled: false
 pq_bandwidth_pilot_hosts:
@@ -7,7 +8,6 @@ pq_bandwidth_pilot_hosts:
 pq_bandwidth_pilot_active: >-
   {{ pq_bandwidth_pilot_enabled | bool and inventory_hostname in pq_bandwidth_pilot_hosts }}
 pq_bandwidth_pilot_receiver_ready: false
-pq_bandwidth_pilot_lighthouse_image: ""
 pq_bandwidth_pilot_xatu_image: ""
 pq_bandwidth_pilot_brakebear_image: ""
 pq_bandwidth_pilot_brakebear_revision: ""

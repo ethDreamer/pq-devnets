@@ -1,4 +1,4 @@
-- name: Validate explicitly enabled bandwidth pilot
+- name: Validate explicitly enabled Brakebear observation pilot
   hosts: ethereum_node
   gather_facts: false
   tags: always
@@ -9,14 +9,13 @@
           - ethereum_network_name == 'pq-devnet-1'
           - pq_bandwidth_pilot_hosts | sort == ['lighthouse-geth-1', 'lighthouse-geth-observe-1'] | sort
           - pq_bandwidth_pilot_receiver_ready | bool
-          - pq_bandwidth_pilot_lighthouse_image is match('^.+@sha256:[0-9a-f]{64}$')
           - pq_bandwidth_pilot_xatu_image is match('^.+@sha256:[0-9a-f]{64}$')
           - pq_bandwidth_pilot_brakebear_image is match('^.+@sha256:[0-9a-f]{64}$')
           - pq_bandwidth_pilot_brakebear_revision is match('^[0-9a-f]{40}$')
           - pq_bandwidth_pilot_deployment_ref | length > 0
           - pq_bandwidth_pilot_genesis_validators_root is match('^0x[0-9a-f]{64}$')
         fail_msg: >-
-          Bandwidth pilot is gated: install Xatu receiver/server/storage support first,
+          Brakebear observation is gated: install Xatu infrastructure receiver/server/storage support first,
           then provide verified image digests, Brakebear source revision and deployment
           reference. See docs/bandwidth-pilot.md. Leave pilot disabled otherwise.
       when: pq_bandwidth_pilot_enabled | default(false) | bool
