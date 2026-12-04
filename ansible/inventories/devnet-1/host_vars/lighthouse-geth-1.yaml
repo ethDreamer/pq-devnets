@@ -10,13 +10,13 @@ xatu_sentry_otlp_metric_name_prefixes:
   - brakebear.
 
 # role: ethpandaops.general.brakebear
-brakebear_container_image: ghcr.io/ethpandaops/brakebear:otel-metrics-a3fc737
+brakebear_container_image: ghcr.io/ethpandaops/brakebear:otel-metrics-904e352
 brakebear_container_env:
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://127.0.0.1:14317
   OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
   OTEL_METRIC_EXPORT_INTERVAL: "100"
   OTEL_RESOURCE_ATTRIBUTES: >-
-    eth.node.id={{ inventory_hostname }},host.name={{ inventory_hostname }},cloud.provider={{ cloud }},cloud.region={{ cloud_region }},service.version=a3fc737829b4edebd70f4d8b919ba996a2d87aa0
+    eth.node.id={{ inventory_hostname }},host.name={{ inventory_hostname }},cloud.provider={{ cloud }},cloud.region={{ cloud_region }},service.version=904e352d0b1b7d38f4176ccc82b8c5dc9d634837
 brakebear_observation_config: |
   observation:
     enabled: true
