@@ -29,6 +29,14 @@ ${host.hostname}
 %{ endfor ~}
 %{ endif ~}
 
+# Brakebear network observation pilot, exporting OTLP metrics through the xatu sentry
+[brakebear_otel]
+%{ for key, host in hosts ~}
+%{ if contains(["lighthouse-geth-1", "lighthouse-geth-observe-1", "lighthouse-geth-regular-1"], host.hostname) ~}
+${host.hostname}
+%{ endif ~}
+%{ endfor ~}
+
 # Consensus client groups
 
 %{ for cl in ["lighthouse", "lodestar", "nimbus", "teku", "prysm", "grandine", "ethlambda", "silver"] ~}
@@ -43,8 +51,11 @@ ${replace(gid, "-", "_")}
 %{ endif ~}
 %{ endif ~}
 %{ endfor ~}
-%{ if cl == "lighthouse" && contains(keys(groups), "mev-relay") ~}
+%{ if cl == "lighthouse" ~}
+brakebear_otel
+%{ if contains(keys(groups), "mev-relay") ~}
 mev_relay
+%{ endif ~}
 %{ endif ~}
 %{ endfor ~}
 
