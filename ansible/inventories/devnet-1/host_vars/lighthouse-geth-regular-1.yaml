@@ -1,0 +1,5 @@
+# role: ethpandaops.general.lighthouse
+# Keep Lighthouse's normal attestation and sync committee subscriptions.
+lighthouse_container_command_extra_args: >-
+  {{ lighthouse_container_command_extra_simple_args | reject('equalto', '--subscribe-all-subnets') | list }}
+lighthouse_otel_metric_export_interval: "100"
