@@ -27,8 +27,6 @@ dugtrio:
 
   dugtrioFrontendTitle: "Dugtrio: pq-devnet-1"
   dugtrioProxyCount: 2
-  dugtrioProxyBlockedPaths:
-    - "^/teku/v[0-9]+/admin/.*"
 
   endpoints:
   - url: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-bootnode-1.srv.pq-devnet-1.ethpandaops.io
