@@ -26,7 +26,10 @@ xatu_sentry_otlp_metric_name_prefixes:
 # There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
 # Preserve the effective role config and beacon v0.71.0 default subscriptions,
 # adding the payload topics supported by Lighthouse (including the observer).
-# Keep the existing unfiltered output so these events can reach Xatu.
+xatu_sentry_otlp_metric_event_names:
+  - OTEL_METRICS_SUM
+  - OTEL_METRICS_GAUGE
+  - OTEL_METRICS_HISTOGRAM
 xatu_sentry_config: |
   logging: "info"
   metricsAddr: ":9090"
@@ -59,9 +62,27 @@ xatu_sentry_config: |
   outputs:
     - name: grpc
       type: xatu
+      filter:
+        excludeEventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
       config:
         address: {{ xatu_sentry_config_server_address }}
         tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+    - name: grpc_metrics
+      type: xatu
+      filter:
+        eventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        workers: 2
         headers:
           authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
 
