@@ -12,10 +12,68 @@ ethereum_el_bootnodes: >-
 
 ethereum_node_xatu_sentry_enabled: true
 
+# role: ethpandaops.general.xatu_sentry
+# There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
+xatu_sentry_beacon_subscriptions: []
+xatu_sentry_otlp_metric_name_prefixes:
+  - eth.cl.gossip.
+xatu_sentry_otlp_metric_event_names:
+  - OTEL_METRICS_SUM
+  - OTEL_METRICS_GAUGE
+  - OTEL_METRICS_HISTOGRAM
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+  {% if xatu_sentry_beacon_subscriptions | length > 0 %}
+    beaconSubscriptions:
+  {% for subscription in xatu_sentry_beacon_subscriptions %}
+      - {{ subscription }}
+  {% endfor %}
+  {% endif %}
+  beaconCommittees:
+    enabled: true
+  otlp:
+    enabled: true
+    metricNamePrefixes:
+  {% for prefix in xatu_sentry_otlp_metric_name_prefixes %}
+      - {{ prefix }}
+  {% endfor %}
+  outputs:
+    - name: grpc
+      type: xatu
+      filter:
+        excludeEventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+    - name: grpc_metrics
+      type: xatu
+      filter:
+        eventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        workers: 2
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
 # role: ethpandaops.general.brakebear
 brakebear_download_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '100Mbps') }}"
 brakebear_upload_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '50Mbps') }}"
-brakebear_config: |
+brakebear_config: "{{ brakebear_shaping_config }}{{ brakebear_observation_config | default('') }}"
+brakebear_shaping_config: |
   log_level: "info"
   docker_containers:
     - name: "execution"

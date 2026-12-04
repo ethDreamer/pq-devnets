@@ -16,27 +16,6 @@ ethereum_node_cl: silver
 ethereum_node_cl_validator_enabled: true
 ethereum_node_external_builder_enabled: false
 
-# role: ethpandaops.general.xatu_sentry
-xatu_sentry_config: |
-  logging: "info"
-  metricsAddr: ":9090"
-  name: "{{ xatu_sentry_config_name }}"
-  ethereum:
-    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
-    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
-  beaconCommittees:
-    enabled: true
-  otlp:
-    enabled: true
-  outputs:
-    - name: grpc
-      type: xatu
-      config:
-        address: {{ xatu_sentry_config_server_address }}
-        tls: {{ xatu_sentry_config_server_tls_enabled }}
-        headers:
-          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
-
 # role: ethpandaops.general.silver
 silver_container_name: beacon
 silver_container_image: "{{ default_ethereum_client_images.silver }}"
@@ -58,7 +37,7 @@ silver_container_command:
   - --config=/config/silver.toml
 silver_container_command_extra_args:
   - --network=/network-config
-  - --telemetry-events=pq,cl,bandwidth
+  - --telemetry-events=pq,bandwidth
   - --telemetry-endpoint=http://xatu-sentry:4317
 silver_config_extra: |
   chain_config.bootstrap_enrs = {{ ethereum_cl_bootnodes | to_json }}
