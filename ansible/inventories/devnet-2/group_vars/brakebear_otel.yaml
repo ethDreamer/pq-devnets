@@ -4,6 +4,8 @@ xatu_sentry_container_ports:
   - "127.0.0.1:14317:4317"
 xatu_sentry_otlp_metric_name_prefixes:
   - eth.cl.gossip.
+  - eth.cl.p2p.
+  - eth.cl.waggle.
   - brakebear.
 
 # role: ethpandaops.general.brakebear

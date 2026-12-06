@@ -17,6 +17,8 @@ ethereum_node_xatu_sentry_enabled: true
 xatu_sentry_beacon_subscriptions: []
 xatu_sentry_otlp_metric_name_prefixes:
   - eth.cl.gossip.
+  - eth.cl.p2p.
+  - eth.cl.waggle.
 xatu_sentry_otlp_metric_event_names:
   - OTEL_METRICS_SUM
   - OTEL_METRICS_GAUGE
