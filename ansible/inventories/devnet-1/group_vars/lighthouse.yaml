@@ -114,6 +114,7 @@ lighthouse_container_env:
   OTEL_METRIC_EXPORT_INTERVAL: "{{ lighthouse_otel_metric_export_interval }}"
   OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
   LIGHTHOUSE_TELEMETRY_BANDWIDTH_OBJECTS: "1"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_PARTITION: "1"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
