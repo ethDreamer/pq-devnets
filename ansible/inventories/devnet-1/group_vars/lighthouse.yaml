@@ -25,6 +25,7 @@ xatu_sentry_otlp_metric_name_prefixes:
   - eth.cl.gossip.
   - eth.cl.p2p.stream.io
   - eth.cl.p2p.rpc.io
+  - eth.cl.p2p.protocol.
 # There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
 # Preserve the effective role config and beacon v0.71.0 default subscriptions,
 # adding the payload topics supported by Lighthouse (including the observer).
