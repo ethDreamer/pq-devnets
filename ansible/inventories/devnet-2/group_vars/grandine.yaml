@@ -36,6 +36,9 @@ grandine_container_env:
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
   GRANDINE_LOG: "fork_choice_control=debug,p2p=debug"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
 grandine_container_volumes:
   - "{{ grandine_datadir }}:/data"
   - "{{ grandine_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -49,6 +52,7 @@ grandine_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --graffiti={{ inventory_hostname }}
   - --features=LogHttpRequests
+  - --telemetry-events=pq,cl
 
 grandine_container_validator_volumes:
   - "{{ grandine_validator_datadir }}:/validator-data"

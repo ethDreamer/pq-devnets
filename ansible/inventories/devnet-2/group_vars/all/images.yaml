@@ -1,14 +1,14 @@
 default_ethereum_client_images:
   ### Consensus layer clients
-  lighthouse: ethpandaops/lighthouse:pq-devnet-1
-  lodestar: ethpandaops/lodestar:pq-devnet-1
-  nimbus: ethpandaops/nimbus-eth2:pq-devnet-1
-  prysm: ethpandaops/prysm-beacon-chain:pq-devnet-1
-  prysm_validator: ethpandaops/prysm-validator:pq-devnet-1
-  teku: ethpandaops/teku:pq-devnet-1
-  grandine: ethpandaops/grandine:pq-devnet-1
-  ethlambda: ethpandaops/ethlambda:pq-devnet-1
-  silver: ethpandaops/silver:pq-devnet-1
+  lighthouse: ethpandaops/lighthouse:pq-devnet-2
+  lodestar: ethpandaops/lodestar:pq-devnet-2
+  nimbus: ethpandaops/nimbus-eth2:pq-devnet-2
+  prysm: ethpandaops/prysm-beacon-chain:pq-devnet-2
+  prysm_validator: ethpandaops/prysm-validator:pq-devnet-2
+  teku: ethpandaops/teku:pq-devnet-2
+  grandine: ethpandaops/grandine:pq-devnet-2
+  ethlambda: ethpandaops/ethlambda:pq-devnet-2
+  silver: ethpandaops/silver:pq-devnet-2
   ### Execution layer clients
   besu: hyperledger/besu:latest
   geth: ethereum/client-go:stable

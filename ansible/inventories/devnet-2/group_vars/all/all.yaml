@@ -61,7 +61,7 @@ ethereum_genesis_generator_config_files:
   values.env: |-
     export CHAIN_ID="{{ ethereum_genesis_chain_id }}"
     export EL_AND_CL_MNEMONIC="{{ ethereum_genesis_mnemonic }}"
-    export NUMBER_OF_VALIDATORS=10000
+    export NUMBER_OF_VALIDATORS=65536
     export GENESIS_FORK_VERSION="0x10{{ ethereum_genesis_fork_version_suffix }}"
     export ALTAIR_FORK_VERSION="0x20{{ ethereum_genesis_fork_version_suffix }}"
     export BELLATRIX_FORK_VERSION="0x30{{ ethereum_genesis_fork_version_suffix }}"
@@ -79,6 +79,7 @@ ethereum_genesis_generator_config_files:
     export AGGREGATION_CUTOFF_BPS=4000
     export AGGREGATE_DUE_BPS_PQ=6000
     export AGGREGATOR_DELAY_BPS=500
+    export X_COMMITTEE_COUNTS=1,2,4,8,16
     export DEPLOY_EIP7002_CONTRACTS=stub
     export DEPLOY_EIP7251_CONTRACTS=stub
     export DEPLOY_EIP8282_CONTRACTS=stub
@@ -86,6 +87,8 @@ ethereum_genesis_generator_config_files:
     export GENESIS_TIMESTAMP={{ ethereum_genesis_timestamp }}
     export GENESIS_DELAY={{ ethereum_genesis_timedelay }}
     export WITHDRAWAL_TYPE=0x02
+    export MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS=256
+    export MIN_EPOCHS_FOR_DATA_COLUMN_SIDECARS_REQUESTS=256
     export DEPOSIT_CONTRACT_GATED=true
     export DEPOSIT_CONTRACT_ADMINS='["0x454b0EA7d8aD3C56D0CF2e44Ed97b2Feab4D7AF2"]'
 
@@ -227,6 +230,7 @@ gen_kubernetes_config_powfaucet_replicas:
 
 # role: ethpandaops.general.xatu_sentry
 xatu_sentry_container_image: "{{ default_tooling_images.xatu_sentry }}"
+xatu_sentry_container_memory: 1g
 xatu_sentry_config_name: "{{ ethereum_network_name }}-{{ inventory_hostname }}"
 # Per-devnet xatu pipeline (mca-xatu-devnets in platform): the ingest host is
 # derived from the network name so new devnets need no wiring here.
@@ -509,20 +513,20 @@ vector_config: |
 # playbook: pq_keys.yaml
 pq_keys_bucket: pq-keys-10000-private
 pq_keys_prefix: "{{ network_iteration }}"
-pq_keys_id: 2393ce16110a380d
+pq_keys_id: a7e8b3b74ee07fec-708091750-validator
 pq_keys_local_dir: "{{ ansible_inventory_sources[0] | dirname }}/files/pq_keys"
 pq_keys_host_dir: /data/pq-keys
 pq_keys_container_dir: /pq-keys
 pq_keys_files:
   - name: "{{ pq_keys_id }}.bin"
     record_size: 64
-    sha256: 0761a32a2f0fd13641c3474744f4795811c285a77b6313a02fa2ddc511423462
+    sha256: 052b88edbbc602f61afbb9fdf0061a771dad8020edb9b39334f32585d8b86631
   - name: "{{ pq_keys_id }}.vrf"
     record_size: 1028
-    sha256: 59b964b235d1628e9eb221cd14a5eb6e2c36018740b6fc6610a0c3e823b87a44
+    sha256: 1e72eb522c6a6ebc33fea9db1737b570e3ccb85d8e55f2b6c4de6a740805167f
   - name: "{{ pq_keys_id }}.xmss"
     record_size: 14696
-    sha256: b574d7fad54493b812570682751e9bbc569d9d84c6d4623c7c945d6afd4cc632
+    sha256: 05d9297c07e02c91d9a772948ef613ea9b8ae6555d2fbf049ccb605b8331b72d
 pq_keys_host_files: "{{ pq_keys_files | rejectattr('name', 'search', '\\.bin$') | list }}"
 pq_keys_host_has_validators: "{{ (validator_end | default(0) | int) > (validator_start | default(0) | int) }}"
 pq_vrf_state_path: "{{ pq_keys_container_dir }}/{{ pq_keys_id }}.vrf"

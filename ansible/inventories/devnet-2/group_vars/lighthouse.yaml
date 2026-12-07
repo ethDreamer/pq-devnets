@@ -19,6 +19,7 @@ validator_bls_sync_files:
 
 # role: ethpandaops.general.ethereum_node
 ethereum_node_cl: lighthouse
+ethereum_node_cl_checkpoint_sync_enabled: false
 
 # role: ethpandaops.general.xatu_sentry
 # Preserve the beacon v0.71.0 default subscriptions, adding the payload topics
@@ -61,6 +62,8 @@ lighthouse_container_env:
   OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
   OTEL_METRIC_EXPORT_INTERVAL: "{{ lighthouse_otel_metric_export_interval }}"
   OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_OBJECTS: "1"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_PARTITION: "1"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
