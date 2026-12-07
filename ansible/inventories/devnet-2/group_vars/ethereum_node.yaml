@@ -72,10 +72,11 @@ xatu_sentry_config: |
           authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
 
 # role: ethpandaops.general.brakebear
-brakebear_download_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '100Mbps') }}"
-brakebear_upload_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '50Mbps') }}"
+brakebear_tier: "{{ bandwidth_tiers[bandwidth_tier] | default(bandwidth_tiers.supernode) }}"
+brakebear_download_speed: "{{ brakebear_tier.rate_download | regex_replace('mbit$', 'Mbps') }}"
+brakebear_upload_speed: "{{ brakebear_tier.rate_upload | regex_replace('mbit$', 'Mbps') }}"
 brakebear_config: "{{ brakebear_shaping_config }}{{ brakebear_observation_config | default('') }}"
-brakebear_container_image: ghcr.io/ethpandaops/brakebear:uplink-shaping-b633ced
+brakebear_container_image: ghcr.io/ethpandaops/brakebear:0.3.0
 brakebear_container_stop_timeout: "60"
 brakebear_shaping_config: |
   log_level: "info"
@@ -84,6 +85,8 @@ brakebear_shaping_config: |
     network: "{{ docker_network_name }}"
     download_rate: {{ brakebear_download_speed }}
     upload_rate: {{ brakebear_upload_speed }}
+    latency: "{{ brakebear_tier.latency | default('') }}"
+    jitter: "{{ brakebear_tier.jitter | default('') }}"
     clients:
       - name: "{{ vars[ethereum_node_cl + '_container_name'] }}"
       - name: "{{ vars[ethereum_node_el + '_container_name'] }}"

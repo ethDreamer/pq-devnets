@@ -18,6 +18,6 @@ bandwidth_tiers:
   supernode:
     rate_download: 1000mbit
     rate_upload: 1000mbit
-traffic_control_rules: >-
-  {{ [{'interface': 'eth0'} | combine(bandwidth_tiers[bandwidth_tier])]
-     if bandwidth_tier in bandwidth_tiers else [] }}
+# Brakebear shapes each node from these tiers where its clients' traffic
+# crosses the uplink; host-wide traffic_control would replace its eth0 tree.
+traffic_control_rules: []
