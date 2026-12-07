@@ -20,6 +20,29 @@ validator_bls_sync_files:
 # role: ethpandaops.general.ethereum_node
 ethereum_node_cl: lodestar
 
+# role: ethpandaops.general.xatu_sentry
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+  beaconCommittees:
+    enabled: true
+  otlp:
+    enabled: true
+    metricNamePrefixes:
+      - eth.cl.gossip.
+  outputs:
+    - name: grpc
+      type: xatu
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
 # role: ethpandaops.general.lodestar
 lodestar_container_name: beacon
 lodestar_validator_container_name: validator
@@ -28,6 +51,9 @@ lodestar_container_env:
   VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
 lodestar_container_volumes:
   - "{{ lodestar_datadir }}:/data"
   - "{{ lodestar_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -41,11 +67,15 @@ lodestar_container_command_extra_simple_args:
   - --rest.namespace="*"
   - --network.connectToDiscv5Bootnodes
   - --nat=true
+  - --telemetry-events=pq,cl
 lodestar_validator_container_volumes:
   - "{{ lodestar_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
   - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
 lodestar_validator_container_command_extra_args:
+  - --metrics
+  - --metrics.address=0.0.0.0
+  - --metrics.port={{ ethereum_node_cl_ports_metrics }}
   - --paramsFile=/network-config/config.yaml
   - --graffiti={{ inventory_hostname }}
   - --vrfStateUrl={{ pq_vrf_state_path }}

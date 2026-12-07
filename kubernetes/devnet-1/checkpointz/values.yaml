@@ -6,8 +6,8 @@ checkpointz:
 
   image:
     repository: ethpandaops/checkpointz
-    tag: latest
-    pullPolicy: Always
+    tag: pq-support-1374a37
+    pullPolicy: IfNotPresent
   resources:
     requests:
       cpu: 64m

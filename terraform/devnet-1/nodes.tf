@@ -38,6 +38,7 @@ variable "nodes" {
     { name = "silver-geth", count = 2, cloud = "digitalocean", validator_start = 9000, validator_end = 10000 },
     { name = "lighthouse-geth-observe", count = 1, cloud = "digitalocean", supernode = true },
     { name = "prysm-geth-observe", count = 1, cloud = "digitalocean", supernode = true },
+    { name = "lighthouse-geth-regular", count = 1, cloud = "digitalocean", region = "tor1", supernode = false },
   ]
 
   validation {

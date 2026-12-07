@@ -25,6 +25,30 @@ validator_bls_sync_files:
     dest: "{{ grandine_validator_datadir }}/change_operations.json"
     owner: grandine
     group: grandine
+
+# role: ethpandaops.general.xatu_sentry
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+  beaconCommittees:
+    enabled: true
+  otlp:
+    enabled: true
+    metricNamePrefixes:
+      - eth.cl.gossip.
+  outputs:
+    - name: grpc
+      type: xatu
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
 # role: ethpandaops.general.ethereum_node
 ethereum_node_cl: grandine
 
@@ -36,6 +60,9 @@ grandine_container_env:
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
   GRANDINE_LOG: "fork_choice_control=debug,p2p=debug"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
 grandine_container_volumes:
   - "{{ grandine_datadir }}:/data"
   - "{{ grandine_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -49,6 +76,7 @@ grandine_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --graffiti={{ inventory_hostname }}
   - --features=LogHttpRequests
+  - --telemetry-events=pq,cl
 
 grandine_container_validator_volumes:
   - "{{ grandine_validator_datadir }}:/validator-data"

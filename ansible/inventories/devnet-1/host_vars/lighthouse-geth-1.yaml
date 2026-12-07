@@ -1,0 +1,2 @@
+# role: ethpandaops.general.lighthouse
+lighthouse_otel_metric_export_interval: "100"

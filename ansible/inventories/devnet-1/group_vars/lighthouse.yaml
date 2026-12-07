@@ -19,12 +19,21 @@ validator_bls_sync_files:
 
 # role: ethpandaops.general.ethereum_node
 ethereum_node_cl: lighthouse
+ethereum_node_cl_checkpoint_sync_enabled: false
 
 # role: ethpandaops.general.xatu_sentry
+xatu_sentry_otlp_metric_name_prefixes:
+  - eth.cl.gossip.
+  - eth.cl.p2p.stream.io
+  - eth.cl.p2p.rpc.io
+  - eth.cl.p2p.protocol.
 # There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
 # Preserve the effective role config and beacon v0.71.0 default subscriptions,
 # adding the payload topics supported by Lighthouse (including the observer).
-# Keep the existing unfiltered output so these events can reach Xatu.
+xatu_sentry_otlp_metric_event_names:
+  - OTEL_METRICS_SUM
+  - OTEL_METRICS_GAUGE
+  - OTEL_METRICS_HISTOGRAM
 xatu_sentry_config: |
   logging: "info"
   metricsAddr: ":9090"
@@ -50,12 +59,34 @@ xatu_sentry_config: |
     enabled: true
   otlp:
     enabled: true
+    metricNamePrefixes:
+  {% for prefix in xatu_sentry_otlp_metric_name_prefixes %}
+      - {{ prefix }}
+  {% endfor %}
   outputs:
     - name: grpc
       type: xatu
+      filter:
+        excludeEventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
       config:
         address: {{ xatu_sentry_config_server_address }}
         tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+    - name: grpc_metrics
+      type: xatu
+      filter:
+        eventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        workers: 2
         headers:
           authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
 
@@ -63,13 +94,27 @@ xatu_sentry_config: |
 lighthouse_container_name: beacon
 lighthouse_validator_container_name: validator
 lighthouse_container_image: "{{ default_ethereum_client_images.lighthouse }}"
+# Set only per host after verifying that every applicable API publication comes
+# from the named producer association. The shared external API is not proof of
+# origin; leave empty on observers and shared/relay APIs. See docs/lighthouse-cl.md.
+lighthouse_cl_producer_ref: ""
+lighthouse_cl_resource_attributes: >-
+  {{ 'eth.node.id=' ~ inventory_hostname
+     ~ (',eth.cl.producer.ref=' ~ lighthouse_cl_producer_ref
+        if lighthouse_cl_producer_ref | length > 0 and ethereum_node_cl_validator_enabled | bool else '') }}
+lighthouse_otel_metric_export_interval: "1000"
 lighthouse_container_env:
   VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
-  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
+  OTEL_METRIC_EXPORT_INTERVAL: "{{ lighthouse_otel_metric_export_interval }}"
+  OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_OBJECTS: "1"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_PARTITION: "1"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -90,7 +135,7 @@ lighthouse_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --allow-insecure-genesis-sync
   - --subscribe-all-subnets
-  - --telemetry-events=pq
+  - --telemetry-events=pq,cl,bandwidth
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
