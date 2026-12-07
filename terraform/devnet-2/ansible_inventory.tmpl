@@ -29,8 +29,16 @@ ${host.hostname}
 %{ endfor ~}
 %{ endif ~}
 
+[brakebear_otel]
+%{ for key, host in hosts ~}
+%{ if contains(["lighthouse-geth-1", "lighthouse-geth-observe-1"], host.hostname) ~}
+${host.hostname}
+%{ endif ~}
+%{ endfor ~}
+
 # Consensus client groups
 
+# brakebear_otel sits under lighthouse so its group_vars are deeper than, and override, lighthouse.yaml
 %{ for cl in ["lighthouse", "lodestar", "nimbus", "teku", "prysm", "grandine", "ethlambda", "silver"] ~}
 [${cl}:children]
 %{ for gid, group in groups ~}
@@ -45,6 +53,9 @@ ${replace(gid, "-", "_")}
 %{ endfor ~}
 %{ if cl == "lighthouse" && contains(keys(groups), "mev-relay") ~}
 mev_relay
+%{ endif ~}
+%{ if cl == "lighthouse" ~}
+brakebear_otel
 %{ endif ~}
 %{ endfor ~}
 
