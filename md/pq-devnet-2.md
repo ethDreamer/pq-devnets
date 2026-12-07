@@ -37,7 +37,7 @@ The later two branch from `pq-devnet-2` and keep the telemetry. All three run th
 |--------|-------------|-------------|
 | Key derivation | `sha256("leanxmss-seed" \|\| bls_sk)`, `sha256("vrf-seed" \|\| bls_sk)` | ERC-8517: `m/5326/3600/<chain_id>/<role>/<i>`, `HKDF-Expand(account_seed, "leanXMSS key" \| "VRF key", 32)` |
 | Keystore | BLS keystore (version 4) | ERC-8519 (version 5, scheme `leanxmss`, holds the account seed) |
-| Committee count | Static, capped by `X_MAX_COMMITTEE_COUNT_PER_SLOT` | `X_COMMITTEE_COUNTS: [16, 8, 4, 2, 1]`, eight epochs per entry ([PR-5879](https://github.com/ethereum/consensus-specs/pull/5879)) |
+| Committee count | Static, capped by `X_MAX_COMMITTEE_COUNT_PER_SLOT` | `X_COMMITTEE_COUNTS: [1, 2, 4, 8, 16]`, eight epochs per entry ([PR-5879](https://github.com/ethereum/consensus-specs/pull/5879)) |
 | Preregistration expiry | `expiry_slot`, `PREREGISTRATION_EXPIRY_SLOTS` | `expiry_epoch`, `PREREGISTRATION_EXPIRY_EPOCHS = 8192` |
 | Telemetry | Lighthouse only | Every client, wire 0.6 |
 | Sidecar retention | 4096 epochs | `MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS` and `MIN_EPOCHS_FOR_DATA_COLUMN_SIDECARS_REQUESTS`: 256 |
@@ -68,11 +68,11 @@ Every execution client is geth.
 
 | Epochs (mod 40) | Committees per slot | Validators per committee |
 |:---------------:|:-------------------:|:------------------------:|
-| 0-7 | 16 | 128 |
-| 8-15 | 8 | 256 |
+| 0-7 | 1 | 2,048 |
+| 8-15 | 2 | 1,024 |
 | 16-23 | 4 | 512 |
-| 24-31 | 2 | 1,024 |
-| 32-39 | 1 | 2,048 |
+| 24-31 | 8 | 256 |
+| 32-39 | 16 | 128 |
 
 ## Tooling
 
