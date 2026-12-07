@@ -16,7 +16,7 @@ ethereum_node_xatu_sentry_enabled: true
 brakebear_download_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '100Mbps') }}"
 brakebear_upload_speed: "{{ ethereum_node_cl_supernode_enabled | ternary('1000Mbps', '50Mbps') }}"
 brakebear_config: "{{ brakebear_shaping_config }}{{ brakebear_observation_config | default('') }}"
-brakebear_container_image: ghcr.io/ethpandaops/brakebear:uplink-shaping-b633ced
+brakebear_container_image: ghcr.io/ethpandaops/brakebear:0.3.0
 brakebear_container_stop_timeout: "60"
 brakebear_shaping_config: |
   log_level: "info"
