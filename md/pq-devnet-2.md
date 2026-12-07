@@ -15,8 +15,8 @@ Three networks on 08.12, a few hours apart. Same 65,536 validators, keys, node l
 | Network | Aggregate proof transport | Branch |
 |---------|---------------------------|--------|
 | pq-devnet-2 | gossipsub (baseline) | `pq-devnet-2` |
-| pq-devnet-2-waggle | WOOF over waggle ([EIP-8529](https://github.com/ethereum/EIPs/pull/12792)) | `pq-devnet-2-waggle` |
-| pq-devnet-2-waggle-announce-pull | WOOF + announce and pull | `pq-devnet-2-waggle-announce-pull` |
+| pq-devnet-2-waggle | WOOF over waggle ([EIP-8529](https://github.com/ethereum/EIPs/pull/12792)), `PUSH_PHASE` 250 ms, `REQUEST_DELAY` 100 ms | `pq-devnet-2-waggle` |
+| pq-devnet-2-wap | WOOF + announce and pull, `PUSH_PHASE` 0 ms, `REQUEST_DELAY` 0 ms | `pq-devnet-2-wap` |
 
 The later two branch from `pq-devnet-2` and keep the telemetry. All three run the identical network config (clients, node counts, validator split), so every client implements all three transports.
 
@@ -28,7 +28,7 @@ The later two branch from `pq-devnet-2` and keep the telemetry. All three run th
 | Seed derivation | [ERC-8517 `@c431c065`](https://github.com/ethereum/ERCs/blob/c431c06599b67dc7cd8385339b930fef0dfad507/ERCS/erc-8517.md) |
 | Keystore | [ERC-8519 `@c3874cb5`](https://github.com/ethereum/ERCs/blob/c3874cb53668850bddb0409aa4e27bfcfa0670e9/ERCS/erc-8519.md) |
 | leanVM | v0.19.2 (0.19.0 is compatible) |
-| Telemetry | [`ethDreamer/pq-measurement-spec@efdd060b`](https://github.com/ethDreamer/pq-measurement-spec/tree/efdd060bd5814c10c31f2d1bef6e9a2e7fa8843c), wire `eth.telemetry/0.5`, registry 0.10.0, behind `--telemetry-events=pq,cl` |
+| Telemetry | [`ethDreamer/pq-measurement-spec@51beb1f1`](https://github.com/ethDreamer/pq-measurement-spec/tree/51beb1f1), wire `eth.telemetry/0.6`, behind `--telemetry-events=pq,cl` |
 | Execution layer | [tests@v21.0.3](https://github.com/ethereum/execution-specs/releases/tag/tests%40v21.0.3) |
 
 ## Changes since pq-devnet-1
@@ -39,10 +39,11 @@ The later two branch from `pq-devnet-2` and keep the telemetry. All three run th
 | Keystore | BLS keystore (version 4) | ERC-8519 (version 5, scheme `leanxmss`, holds the account seed) |
 | Committee count | Static, capped by `X_MAX_COMMITTEE_COUNT_PER_SLOT` | `X_COMMITTEE_COUNTS: [16, 8, 4, 2, 1]`, eight epochs per entry ([PR-5879](https://github.com/ethereum/consensus-specs/pull/5879)) |
 | Preregistration expiry | `expiry_slot`, `PREREGISTRATION_EXPIRY_SLOTS` | `expiry_epoch`, `PREREGISTRATION_EXPIRY_EPOCHS = 8192` |
-| Telemetry | Lighthouse only | Every client, wire 0.5 |
+| Telemetry | Lighthouse only | Every client, wire 0.6 |
+| Sidecar retention | 4096 epochs | `MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS` and `MIN_EPOCHS_FOR_DATA_COLUMN_SIDECARS_REQUESTS`: 256 |
 | Validators / nodes | 10,000 / 20 | 65,536 / 182 |
 
-`chain_id` is the network's `DEPOSIT_CHAIN_ID`. Role `0` is a validator, `1` a builder (no VRF seed). SSZ sizes and the `.bin`, `.vrf`, `.xmss` file formats are unchanged.
+`chain_id` is the network's `DEPOSIT_CHAIN_ID`, `708091750` on all three networks. Role `0` is a validator, `1` a builder (no VRF seed). SSZ sizes and the `.bin`, `.vrf`, `.xmss` file formats are unchanged.
 
 ## Network
 
@@ -101,18 +102,18 @@ Default ethereum-package mnemonic, chain ID `3151908`, validator role.
 
 ## Client images
 
-Read from each `pq-devnet-2` branch on 03.12, not run. Lodestar, Nimbus and ethlambda report fixes since; not read again.
+Branch heads on 07.12. Images are `ethpandaops/<client>:<branch>`. All eight clients finalize together on `pq-devnet-2` in kurtosis.
 
-| Client | Image | Commit | Open against the targets |
-|--------|-------|--------|--------------------------|
-| Silver | `ethpandaops/silver:pq-devnet-2` | `ead85fb` | Telemetry wire 0.4. ERC-8519 with PBKDF2 only |
-| Teku | `ethpandaops/teku:pq-devnet-2` | `b052fe6` | No ERC-8519 (mnemonic file). Telemetry wire 0.4. |
-| Lodestar | `ethpandaops/lodestar:pq-devnet-2` | `bcd914f` | No ERC-8519 (mnemonic flag). |
-| Nimbus | `ethpandaops/nimbus-eth2:pq-devnet-2` | `d69c673` | No ERC-8519. Falls back to the BLS derivation without a mnemonic. Validator client config parsing of `X_COMMITTEE_COUNTS`. Telemetry wire 0.4. |
-| Grandine | `ethpandaops/grandine:pq-devnet-2` | `be63763` | No ERC-8519. No `pq.*` telemetry. Clamps `X_COMMITTEE_COUNTS` on minimal. |
-| ethlambda | `ethpandaops/ethlambda:pq-devnet-2` | `5552e28` | Still `expiry_slot`. Spec target `4c296784`. Telemetry wire 0.4. |
-| Lighthouse | `ethpandaops/lighthouse:pq-devnet-2` | `4c2f216` | Not read yet |
-| Prysm | `ethpandaops/prysm-beacon-chain:pq-devnet-2`, `ethpandaops/prysm-validator:pq-devnet-2` | `2811635` | Still `expiry_slot` at `640683d` |
+| Client | `pq-devnet-2` | `pq-devnet-2-waggle` | `pq-devnet-2-wap` | Open |
+|--------|---------------|----------------------|-------------------|------|
+| Lighthouse | `e70361c` | `1fe885c` | Missing | Branch still named `pq-devnet-2-waggle-announce-pull` (`5dfc32f`) |
+| Prysm | `76913c3` | `5a313bc` | Missing | Branch still named `pq-devnet-2-waggle-announce-pull` (`9af02ca`). Telemetry wire 0.5 on all three |
+| Nimbus | `e5baab9` | `6c4bdf0` | Missing | No announce and pull branch |
+| Teku | `2693484` | `45d89c3` | `8365d74` | |
+| Lodestar | `da104df` | `a9aaa9d` | `1182fe5` | |
+| Grandine | `b82e1b5` | Missing | Missing | No waggle branches |
+| ethlambda | `9460605` | `f5091b2` | Missing | Branch still named `pq-devnet-2-waggle-announce-pull` (`c9aebfb`). Refuses sidecar retention other than 4096 ([ethlambda#1019](https://github.com/lambdaclass/ethlambda/issues/1019)) |
+| Silver | `475b8f8` | `9c5d8f8` | `5fcaa1b` | |
 
 ## PRs
 
