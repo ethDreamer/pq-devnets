@@ -35,6 +35,7 @@ xatu_sentry_config: |
     enabled: true
   otlp:
     enabled: true
+    omitEventIds: true
     metricNamePrefixes:
       - eth.cl.gossip.
   outputs:

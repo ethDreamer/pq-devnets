@@ -28,6 +28,7 @@ xatu_sentry_config: |
     enabled: true
   otlp:
     enabled: true
+    omitEventIds: true
   outputs:
     - name: grpc
       type: xatu
