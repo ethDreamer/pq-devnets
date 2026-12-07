@@ -527,6 +527,11 @@ pq_keys_files:
   - name: "{{ pq_keys_id }}.xmss"
     record_size: 14696
     sha256: 05d9297c07e02c91d9a772948ef613ea9b8ae6555d2fbf049ccb605b8331b72d
+    parts:
+      - ".0-16383"
+      - ".16384-32767"
+      - ".32768-49151"
+      - ".49152-65535"
 pq_keys_host_files: "{{ pq_keys_files | rejectattr('name', 'search', '\\.bin$') | list }}"
 pq_keys_host_has_validators: "{{ (validator_end | default(0) | int) > (validator_start | default(0) | int) }}"
 pq_vrf_state_path: "{{ pq_keys_container_dir }}/{{ pq_keys_id }}.vrf"

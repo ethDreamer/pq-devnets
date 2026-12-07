@@ -8,11 +8,19 @@
         mode: "0700"
       tags: [ethereum_genesis, ethereum, pq_keys]
     - name: Fetch the PQ key files from the private R2 bucket
-      ansible.builtin.command:
-        cmd: >-
-          npx -y wrangler@4 r2 object get
-          {{ pq_keys_bucket }}/{{ pq_keys_prefix }}/{{ item.name }}
-          --file {{ pq_keys_local_dir }}/{{ item.name }} --remote
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          {% for part in item.parts | default(['']) %}
+          npx -y wrangler@4 r2 object get {{ pq_keys_bucket }}/{{ pq_keys_prefix }}/{{ item.name }}{{ part }} --file {{ pq_keys_local_dir }}/{{ item.name }}{{ part }} --remote
+          {% endfor %}
+          {% if item.parts is defined %}
+          cat {% for part in item.parts %}{{ pq_keys_local_dir }}/{{ item.name }}{{ part }} {% endfor %}> {{ pq_keys_local_dir }}/{{ item.name }}.joining
+          mv {{ pq_keys_local_dir }}/{{ item.name }}.joining {{ pq_keys_local_dir }}/{{ item.name }}
+          rm {% for part in item.parts %}{{ pq_keys_local_dir }}/{{ item.name }}{{ part }} {% endfor %}
+
+          {% endif %}
+        executable: /bin/bash
         creates: "{{ pq_keys_local_dir }}/{{ item.name }}"
       loop: "{{ pq_keys_files }}"
       loop_control:
