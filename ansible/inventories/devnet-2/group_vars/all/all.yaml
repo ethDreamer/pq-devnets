@@ -511,7 +511,7 @@ vector_config: |
       request.retry_attempts = 5
 
 # playbook: pq_keys.yaml
-pq_keys_bucket: pq-keys-10000-private
+pq_keys_bucket: pq-keys-65536-private
 pq_keys_prefix: "{{ network_iteration }}"
 pq_keys_id: a7e8b3b74ee07fec-708091750-validator
 pq_keys_local_dir: "{{ ansible_inventory_sources[0] | dirname }}/files/pq_keys"
