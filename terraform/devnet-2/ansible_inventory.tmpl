@@ -31,14 +31,20 @@ ${host.hostname}
 
 [brakebear_otel]
 %{ for key, host in hosts ~}
-%{ if contains(["lighthouse-geth-1", "lighthouse-geth-observe-1"], host.hostname) ~}
+%{ if contains(["ethlambda-geth-1", "ethlambda-geth-2", "ethlambda-geth-9", "ethlambda-geth-10", "ethlambda-geth-11", "grandine-geth-1", "grandine-geth-2", "grandine-geth-7", "grandine-geth-8", "grandine-geth-9", "lighthouse-geth-1", "lighthouse-geth-2", "lighthouse-geth-51", "lighthouse-geth-52", "lighthouse-geth-58", "lighthouse-geth-59", "lighthouse-geth-observe-1", "lodestar-geth-1", "lodestar-geth-2", "lodestar-geth-8", "lodestar-geth-9", "lodestar-geth-10", "lodestar-geth-11", "nimbus-geth-1", "nimbus-geth-2", "nimbus-geth-12", "nimbus-geth-13", "nimbus-geth-21", "prysm-geth-1", "prysm-geth-2", "prysm-geth-31", "prysm-geth-32", "prysm-geth-35", "prysm-geth-37", "silver-geth-1", "silver-geth-2", "silver-geth-9", "silver-geth-10", "silver-geth-11", "teku-geth-1", "teku-geth-2", "teku-geth-8", "teku-geth-9", "teku-geth-10", "teku-geth-11"], host.hostname) ~}
+${host.hostname}
+%{ endif ~}
+%{ endfor ~}
+
+[telemetry_bandwidth]
+%{ for key, host in hosts ~}
+%{ if contains(["lighthouse-geth-1", "lighthouse-geth-2", "lighthouse-geth-3", "lighthouse-geth-5", "lighthouse-geth-51", "lighthouse-geth-52", "lighthouse-geth-53", "lighthouse-geth-54", "lighthouse-geth-58", "lighthouse-geth-59", "lighthouse-geth-60", "lighthouse-geth-61", "lighthouse-geth-observe-1"], host.hostname) ~}
 ${host.hostname}
 %{ endif ~}
 %{ endfor ~}
 
 # Consensus client groups
 
-# brakebear_otel sits under lighthouse so its group_vars are deeper than, and override, lighthouse.yaml
 %{ for cl in ["lighthouse", "lodestar", "nimbus", "teku", "prysm", "grandine", "ethlambda", "silver"] ~}
 [${cl}:children]
 %{ for gid, group in groups ~}
@@ -53,9 +59,6 @@ ${replace(gid, "-", "_")}
 %{ endfor ~}
 %{ if cl == "lighthouse" && contains(keys(groups), "mev-relay") ~}
 mev_relay
-%{ endif ~}
-%{ if cl == "lighthouse" ~}
-brakebear_otel
 %{ endif ~}
 %{ endfor ~}
 

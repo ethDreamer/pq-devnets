@@ -33,19 +33,22 @@ lighthouse_cl_resource_attributes: >-
   {{ 'eth.node.id=' ~ inventory_hostname
      ~ (',eth.cl.producer.ref=' ~ lighthouse_cl_producer_ref
         if lighthouse_cl_producer_ref | length > 0 and ethereum_node_cl_validator_enabled | bool else '') }}
-lighthouse_otel_metric_export_interval: "1000"
-lighthouse_container_env:
+lighthouse_container_env: >-
+  {{ lighthouse_container_env_base
+     | combine(lighthouse_container_env_bandwidth if lighthouse_telemetry_bandwidth_enabled | default(false) | bool else {}) }}
+lighthouse_container_env_bandwidth:
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
+  OTEL_METRIC_EXPORT_INTERVAL: "{{ lighthouse_otel_metric_export_interval | default('1000') }}"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_OBJECTS: "1"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_PARTITION: "1"
+lighthouse_container_env_base:
   VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
-  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://xatu-sentry:4317
-  OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
-  OTEL_METRIC_EXPORT_INTERVAL: "{{ lighthouse_otel_metric_export_interval }}"
   OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
-  LIGHTHOUSE_TELEMETRY_BANDWIDTH_OBJECTS: "1"
-  LIGHTHOUSE_TELEMETRY_BANDWIDTH_PARTITION: "1"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -66,7 +69,7 @@ lighthouse_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --allow-insecure-genesis-sync
   - --subscribe-all-subnets
-  - --telemetry-events=pq,cl,bandwidth
+  - --telemetry-events={{ 'pq,cl,bandwidth' if lighthouse_telemetry_bandwidth_enabled | default(false) | bool else 'pq,cl' }}
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"

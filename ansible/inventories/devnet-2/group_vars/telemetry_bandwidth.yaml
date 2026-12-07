@@ -1,0 +1,2 @@
+# role: ethpandaops.general.lighthouse
+lighthouse_telemetry_bandwidth_enabled: true
