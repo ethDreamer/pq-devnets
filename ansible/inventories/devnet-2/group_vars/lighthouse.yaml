@@ -21,24 +21,6 @@ validator_bls_sync_files:
 ethereum_node_cl: lighthouse
 ethereum_node_cl_checkpoint_sync_enabled: false
 
-# role: ethpandaops.general.xatu_sentry
-# Preserve the beacon v0.71.0 default subscriptions, adding the payload topics
-# supported by Lighthouse (including the observer).
-xatu_sentry_beacon_subscriptions:
-  - attestation
-  - single_attestation
-  - block
-  - block_gossip
-  - chain_reorg
-  - finalized_checkpoint
-  - head
-  - voluntary_exit
-  - contribution_and_proof
-  - blob_sidecar
-  - execution_payload
-  - execution_payload_gossip
-  - execution_payload_available
-
 # role: ethpandaops.general.lighthouse
 lighthouse_container_name: beacon
 lighthouse_validator_container_name: validator

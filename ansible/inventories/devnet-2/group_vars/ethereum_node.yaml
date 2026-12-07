@@ -14,6 +14,8 @@ ethereum_node_xatu_sentry_enabled: true
 
 # role: ethpandaops.general.xatu_sentry
 # There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
+# The sentry falls back to its default topics, attestations included, when
+# beaconSubscriptions is absent, so an empty list is rendered explicitly.
 xatu_sentry_beacon_subscriptions: []
 xatu_sentry_otlp_metric_name_prefixes:
   - eth.cl.gossip.
@@ -30,14 +32,11 @@ xatu_sentry_config: |
   ethereum:
     beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
     overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
-  {% if xatu_sentry_beacon_subscriptions | length > 0 %}
-    beaconSubscriptions:
-  {% for subscription in xatu_sentry_beacon_subscriptions %}
-      - {{ subscription }}
-  {% endfor %}
-  {% endif %}
+    beaconSubscriptions: {{ xatu_sentry_beacon_subscriptions | to_json }}
   beaconCommittees:
-    enabled: true
+    enabled: false
+  proposerDuty:
+    enabled: false
   otlp:
     enabled: true
     metricNamePrefixes:
