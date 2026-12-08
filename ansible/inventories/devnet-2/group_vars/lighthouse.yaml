@@ -63,12 +63,12 @@ lighthouse_container_command: >-
     (lighthouse_container_supernode_command if lighthouse_supernode_enabled else [])
   }}
 lighthouse_container_command_extra_args: >-
-  {{ lighthouse_container_command_extra_simple_args }}
+  {{ lighthouse_container_command_extra_simple_args + lighthouse_container_command_subnet_args }}
+lighthouse_container_command_subnet_args: "{{ ['--subscribe-all-subnets'] if ethereum_node_cl_supernode_enabled | bool else [] }}"
 lighthouse_container_command_extra_simple_args:
   - --testnet-dir=/network-config
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --allow-insecure-genesis-sync
-  - --subscribe-all-subnets
   - --telemetry-events={{ 'pq,cl,bandwidth' if lighthouse_telemetry_bandwidth_enabled | default(false) | bool else 'pq,cl' }}
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
