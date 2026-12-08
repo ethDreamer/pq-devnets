@@ -25,7 +25,7 @@ default_tooling_images:
   buildoor: ethpandaops/buildoor:main
   authenticatoor: ethpandaops/service-authenticatoor:latest
   upgradoor: ghcr.io/ethpandaops/upgradoor:master-latest
-  xatu_sentry: ghcr.io/ethpandaops/xatu:rust-pq-devnet-1-e2d1585
+  xatu_sentry: ghcr.io/ethpandaops/xatu:pq-devnet-2-3359107
   xatu_cannon: ethpandaops/xatu:latest
   xatu_mimicry: ethpandaops/xatu:latest
   xatu_cl_mimicry: ethpandaops/xatu:latest

@@ -69,7 +69,10 @@ lighthouse_container_command_extra_simple_args:
   - --testnet-dir=/network-config
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --allow-insecure-genesis-sync
-  - --telemetry-events={{ 'pq,cl,bandwidth' if lighthouse_telemetry_bandwidth_enabled | default(false) | bool else 'pq,cl' }}
+  - --telemetry-events={{ 'pq,cl,bandwidth,cl-ptc,cl-attestation' if lighthouse_telemetry_bandwidth_enabled | default(false) | bool else 'pq,cl,cl-ptc,cl-attestation' }}
+  # Sample the same signed vote slots on every participating node (zero-based).
+  - --telemetry-ptc-slots=6,10,18,26
+  - --telemetry-attestation-slots=4,8,16,24
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"

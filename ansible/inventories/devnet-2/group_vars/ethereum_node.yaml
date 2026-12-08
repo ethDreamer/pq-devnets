@@ -43,6 +43,7 @@ xatu_sentry_config: |
     enabled: false
   otlp:
     enabled: true
+    omitEventIds: true
     metricNamePrefixes:
   {% for prefix in xatu_sentry_otlp_metric_name_prefixes %}
       - {{ prefix }}
