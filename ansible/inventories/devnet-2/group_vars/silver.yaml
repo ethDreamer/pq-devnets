@@ -37,7 +37,7 @@ silver_container_command:
   - --config=/config/silver.toml
 silver_container_command_extra_args:
   - --network=/network-config
-  - --telemetry-events=pq,cl,bandwidth
+  - --telemetry-events={{ telemetry_events }}
   - --telemetry-endpoint=http://xatu-sentry:4317
 silver_config_extra: |
   chain_config.bootstrap_enrs = {{ ethereum_cl_bootnodes | to_json }}

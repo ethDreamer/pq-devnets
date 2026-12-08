@@ -65,14 +65,14 @@ locals {
 
   hetzner_network = {
     for region in var.hetzner_regions : region => {
-      name     = "${var.ethereum_network}-${region}"
-      ip_range = cidrsubnet(var.base_cidr_block, 8, index(var.hetzner_regions, region))
+      name     = "${local.ethereum_network}-${region}"
+      ip_range = cidrsubnet(local.base_cidr_block, 8, index(var.hetzner_regions, region))
     }
   }
   hetzner_network_subnets = {
     for region in var.hetzner_regions : region => {
       zone     = "eu-central"
-      ip_range = cidrsubnet(var.base_cidr_block, 8, index(var.hetzner_regions, region))
+      ip_range = cidrsubnet(local.base_cidr_block, 8, index(var.hetzner_regions, region))
     }
   }
 }
@@ -95,6 +95,10 @@ locals {
 
             # Builder index for buildoor nodes (start index + instance offset); null = no tag
             builder_index = node.builder_start != null ? node.builder_start + i : null
+
+            bandwidth_tier     = node.bandwidth_tier
+            telemetry_extra    = node.telemetry_extra
+            telemetry_interval = node.telemetry_interval
 
             # Supernode: explicit > bootnode/mev > validator_count >= 128
             supernode = (
@@ -130,7 +134,7 @@ locals {
   hcloud_default_server_type = var.hetzner_fullnode_size
   hcloud_global_labels = [
     "Owner:Devops",
-    "EthNetwork:${var.ethereum_network}"
+    "EthNetwork:${local.ethereum_network}"
   ]
 
   hcloud_vms = flatten([
@@ -159,9 +163,12 @@ locals {
           "supernode:${vm.supernode ? "True" : "False"}",
           "arch:${can(regex("^cax", vm.size)) ? "arm64" : "amd64"}",
           ], compact([
-            can(regex("bootnode", group.group_name)) ? "bootnode:${var.ethereum_network}" : null,
-            can(regex("mev-relay", group.group_name)) ? "mev:${var.ethereum_network}" : null,
-            vm.builder_index != null ? "builder_index:${vm.builder_index}" : null
+            can(regex("bootnode", group.group_name)) ? "bootnode:${local.ethereum_network}" : null,
+            can(regex("mev-relay", group.group_name)) ? "mev:${local.ethereum_network}" : null,
+            vm.builder_index != null ? "builder_index:${vm.builder_index}" : null,
+            vm.bandwidth_tier != null ? "bandwidth_tier:${vm.bandwidth_tier}" : null,
+            vm.telemetry_interval != null ? "telemetry_interval_ms:${vm.telemetry_interval}" : null,
+            length(vm.telemetry_extra) > 0 ? "telemetry_extra_events:${join("_", vm.telemetry_extra)}" : null
         ]))
       }
     ]
@@ -194,7 +201,7 @@ resource "hcloud_server" "main" {
   for_each = {
     for vm in local.hcloud_vms : vm.id => vm
   }
-  name        = "${var.ethereum_network}-${each.value.name}"
+  name        = "${local.ethereum_network}-${each.value.name}"
   image       = each.value.image
   server_type = each.value.server_type
   location    = each.value.location

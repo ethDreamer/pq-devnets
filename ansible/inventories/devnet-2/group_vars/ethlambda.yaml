@@ -40,7 +40,7 @@ ethlambda_container_volumes:
 ethlambda_container_command_extra_args:
   - --network=/network-config
   - --bootnodes={{ ethereum_cl_bootnodes | join(',') }}
-  - --telemetry-events=pq,cl
+  - --telemetry-events={{ telemetry_events }}
 ethlambda_validator_container_volumes:
   - "{{ ethlambda_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"

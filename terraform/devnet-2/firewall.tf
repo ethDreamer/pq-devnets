@@ -3,9 +3,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 resource "digitalocean_firewall" "main" {
   count = length(local.digitalocean_vms) > 0 ? 1 : 0
-  name  = "${var.ethereum_network}-nodes"
+  name  = "${local.ethereum_network}-nodes"
   tags = [
-    "EthNetwork:${var.ethereum_network}"
+    "EthNetwork:${local.ethereum_network}"
   ]
 
   // SSH
@@ -101,9 +101,9 @@ resource "digitalocean_firewall" "main" {
 
 resource "digitalocean_firewall" "bootnode" {
   count = contains(keys(digitalocean_droplet.main), "bootnode-1") ? 1 : 0
-  name  = "${var.ethereum_network}-nodes-bootnode"
+  name  = "${local.ethereum_network}-nodes-bootnode"
   tags = [
-    "bootnode:${var.ethereum_network}"
+    "bootnode:${local.ethereum_network}"
   ]
 
   // DNS
@@ -135,8 +135,8 @@ resource "digitalocean_firewall" "bootnode" {
 
 resource "digitalocean_firewall" "mev_relay" {
   count = contains(keys(digitalocean_droplet.main), "mev-relay-1") ? 1 : 0
-  name  = "${var.ethereum_network}-nodes-mev-relay"
-  tags  = ["mev-relay:${var.ethereum_network}"]
+  name  = "${local.ethereum_network}-nodes-mev-relay"
+  tags  = ["mev-relay:${local.ethereum_network}"]
 
   // mev-relay ports
   inbound_rule {
@@ -152,10 +152,10 @@ resource "digitalocean_firewall" "mev_relay" {
 ////////////////////////////////////////////////////////////////////////////////////////
 resource "hcloud_firewall" "machine_firewall" {
   count = local.hetzner_has_servers ? 1 : 0
-  name  = "${var.ethereum_network}-firewall"
+  name  = "${local.ethereum_network}-firewall"
 
   apply_to {
-    label_selector = "EthNetwork=${var.ethereum_network}"
+    label_selector = "EthNetwork=${local.ethereum_network}"
   }
 
   // SSH
@@ -287,10 +287,10 @@ resource "hcloud_firewall" "machine_firewall" {
 
 resource "hcloud_firewall" "bootnode_firewall" {
   count = contains(keys(hcloud_server.main), "bootnode-1") ? 1 : 0
-  name  = "${var.ethereum_network}-bootnode-firewall"
+  name  = "${local.ethereum_network}-bootnode-firewall"
 
   apply_to {
-    label_selector = "bootnode=${var.ethereum_network}"
+    label_selector = "bootnode=${local.ethereum_network}"
   }
 
   // DNS
@@ -328,10 +328,10 @@ resource "hcloud_firewall" "bootnode_firewall" {
 
 resource "hcloud_firewall" "mev_relay_firewall" {
   count = contains(keys(hcloud_server.main), "mev-relay-1") ? 1 : 0
-  name  = "${var.ethereum_network}-mev-relay-firewall"
+  name  = "${local.ethereum_network}-mev-relay-firewall"
 
   apply_to {
-    label_selector = "mev=${var.ethereum_network}"
+    label_selector = "mev=${local.ethereum_network}"
   }
 
   // mev-relay ports

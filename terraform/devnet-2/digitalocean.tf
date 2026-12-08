@@ -44,9 +44,9 @@ locals {
 
   digitalocean_vpcs = {
     for region in var.digitalocean_regions : region => {
-      name     = "${var.ethereum_network}-${region}"
+      name     = "${local.ethereum_network}-${region}"
       region   = region
-      ip_range = cidrsubnet(var.base_cidr_block, 8, index(var.digitalocean_regions, region))
+      ip_range = cidrsubnet(local.base_cidr_block, 8, index(var.digitalocean_regions, region))
     }
   }
 }
@@ -69,6 +69,10 @@ locals {
 
             # Builder index for buildoor nodes (start index + instance offset); null = no tag
             builder_index = node.builder_start != null ? node.builder_start + i : null
+
+            bandwidth_tier     = node.bandwidth_tier
+            telemetry_extra    = node.telemetry_extra
+            telemetry_interval = node.telemetry_interval
 
             # Supernode: explicit > bootnode/mev > validator_count >= 128
             supernode = (
@@ -96,7 +100,7 @@ locals {
   digitalocean_default_image  = "debian-13-x64"
   digitalocean_global_tags = [
     "Owner:Devops",
-    "EthNetwork:${var.ethereum_network}"
+    "EthNetwork:${local.ethereum_network}"
   ]
 
   digitalocean_vms = flatten([
@@ -124,9 +128,12 @@ locals {
           "supernode:${vm.supernode ? "True" : "False"}",
           "arch:${vm.arch}",
           ], compact([
-            can(regex("bootnode", group.group_name)) ? "bootnode:${var.ethereum_network}" : null,
-            can(regex("mev-relay", group.group_name)) ? "mev-relay:${var.ethereum_network}" : null,
-            vm.builder_index != null ? "builder_index:${vm.builder_index}" : null
+            can(regex("bootnode", group.group_name)) ? "bootnode:${local.ethereum_network}" : null,
+            can(regex("mev-relay", group.group_name)) ? "mev-relay:${local.ethereum_network}" : null,
+            vm.builder_index != null ? "builder_index:${vm.builder_index}" : null,
+            vm.bandwidth_tier != null ? "bandwidth_tier:${vm.bandwidth_tier}" : null,
+            vm.telemetry_interval != null ? "telemetry_interval_ms:${vm.telemetry_interval}" : null,
+            length(vm.telemetry_extra) > 0 ? "telemetry_extra_events:${join("_", vm.telemetry_extra)}" : null
         ]))
       }
     ]
@@ -158,7 +165,7 @@ resource "digitalocean_droplet" "main" {
   for_each = {
     for vm in local.digitalocean_vms : vm.id => vm
   }
-  name        = "${var.ethereum_network}-${each.value.name}"
+  name        = "${local.ethereum_network}-${each.value.name}"
   region      = each.value.region
   ssh_keys    = each.value.ssh_keys
   image       = each.value.image

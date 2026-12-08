@@ -32,7 +32,7 @@ locals {
 resource "cloudflare_record" "server_record_v4" {
   for_each = local.bootnodes
   zone_id  = data.cloudflare_zone.default.id
-  name     = "${each.value.name}.${var.ethereum_network}"
+  name     = "${each.value.name}.${local.ethereum_network}"
   type     = "A"
   value    = each.value.ipv4
   proxied  = false
@@ -42,7 +42,7 @@ resource "cloudflare_record" "server_record_v4" {
 resource "cloudflare_record" "server_record_v6" {
   for_each = { for k, v in local.bootnodes : k => v if v.has_ipv6 }
   zone_id  = data.cloudflare_zone.default.id
-  name     = "${each.value.name}.${var.ethereum_network}"
+  name     = "${each.value.name}.${local.ethereum_network}"
   type     = "AAAA"
   value    = each.value.ipv6
   proxied  = false
@@ -52,9 +52,9 @@ resource "cloudflare_record" "server_record_v6" {
 resource "cloudflare_record" "server_record_ns" {
   for_each = local.bootnodes
   zone_id  = data.cloudflare_zone.default.id
-  name     = "srv.${var.ethereum_network}"
+  name     = "srv.${local.ethereum_network}"
   type     = "NS"
-  value    = "${each.value.name}.${var.ethereum_network}.${data.cloudflare_zone.default.name}"
+  value    = "${each.value.name}.${local.ethereum_network}.${data.cloudflare_zone.default.name}"
   proxied  = false
   ttl      = 120
 }
@@ -71,7 +71,7 @@ locals {
 
 resource "cloudflare_record" "public" {
   zone_id = data.cloudflare_zone.default.id
-  name    = "${var.ethereum_network}.${data.cloudflare_zone.default.name}"
+  name    = "${local.ethereum_network}.${data.cloudflare_zone.default.name}"
   type    = "CNAME"
   value   = local.tunnel_cname
   proxied = true
@@ -79,7 +79,7 @@ resource "cloudflare_record" "public" {
 
 resource "cloudflare_record" "public_star" {
   zone_id = data.cloudflare_zone.default.id
-  name    = "*.${var.ethereum_network}.${data.cloudflare_zone.default.name}"
+  name    = "*.${local.ethereum_network}.${data.cloudflare_zone.default.name}"
   type    = "CNAME"
   value   = local.tunnel_cname
   proxied = true
@@ -90,7 +90,7 @@ resource "cloudflare_record" "public_star" {
 resource "cloudflare_certificate_pack" "public" {
   zone_id                = data.cloudflare_zone.default.id
   type                   = "advanced"
-  hosts                  = ["*.${var.ethereum_network}.${data.cloudflare_zone.default.name}"]
+  hosts                  = ["*.${local.ethereum_network}.${data.cloudflare_zone.default.name}"]
   validation_method      = "txt"
   validity_days          = 90
   certificate_authority  = "lets_encrypt"

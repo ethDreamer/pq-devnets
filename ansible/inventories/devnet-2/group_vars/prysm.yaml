@@ -43,8 +43,11 @@ prysm_container_volumes:
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
 prysm_container_entrypoint:
   - /app/cmd/beacon-chain/beacon-chain
+# Only Prysm's pq-devnet-2 build implements the vote profiles; it refuses unknown flags.
+telemetry_vote_events_enabled: "{{ prysm_container_image is search(':pq-devnet-2(@|$)') }}"
 prysm_container_command_extra_args: >-
-  {{ prysm_container_command_extra_simple_args + prysm_container_command_extra_bootnode_args }}
+  {{ prysm_container_command_extra_simple_args + prysm_container_command_extra_bootnode_args + prysm_container_command_subnet_args + telemetry_vote_slot_args }}
+prysm_container_command_subnet_args: "{{ ['--subscribe-all-subnets'] if ethereum_node_cl_supernode_enabled | bool else [] }}"
 prysm_container_command_extra_simple_args:
   - --grpc-gateway-corsdomain=*
   - --chain-config-file=/network-config/config.yaml
@@ -52,8 +55,7 @@ prysm_container_command_extra_simple_args:
   - --contract-deployment-block={{ ethereum_network_deposit_contract_block }}
   - --min-sync-peers=1
   - --verbosity=debug
-  - --subscribe-all-subnets
-  - --telemetry-events=pq,cl
+  - --telemetry-events={{ telemetry_events }}
   # Devnet peers are few and often share a /24, which prysm's colocation limit
   # would otherwise treat as a sybil cluster and refuse to peer with.
   - --p2p-colocation-whitelist=0.0.0.0/0,::/0

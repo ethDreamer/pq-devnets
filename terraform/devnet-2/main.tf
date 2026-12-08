@@ -61,19 +61,24 @@ variable "pq_hcloud_token" {
   description = "Hetzner Cloud API Token (optional if not using Hetzner)"
 }
 
-variable "ethereum_network" {
-  type    = string
-  default = "pq-devnet-2"
-}
 
-variable "base_cidr_block" {
-  default = "10.47.0.0/16"
+variable "base_cidr_blocks" {
+  description = "VPC range per network directory. DigitalOcean refuses overlapping VPCs and reserves some ranges per region (10.47.0.0/16 in BLR1), see https://docs.digitalocean.com/products/networking/vpc/concepts/plan-your-network/"
+  default = {
+    "devnet-2"        = "10.51.0.0/16"
+    "devnet-2-waggle" = "10.52.0.0/16"
+    "devnet-2-wap"    = "10.53.0.0/16"
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////
 //                                        LOCALS
 ////////////////////////////////////////////////////////////////////////////////////////
 locals {
+  ethereum_network = "pq-${local.devnet_dir}"
+  devnet_dir       = basename(abspath(path.module))
+  base_cidr_block  = var.base_cidr_blocks[local.devnet_dir]
+
   # Normalize node entries with defaults and calculate starting index for continuous numbering
   nodes_normalized = [
     for idx, node in var.nodes : {
@@ -83,13 +88,18 @@ locals {
       validator_start = try(node.validator_start, 0)
       validator_end   = try(node.validator_end, 0)
       builder_start   = try(node.builder_start, null)
-      size            = try(node.size, null)
-      region          = try(node.region, null)
-      location        = try(node.location, try(node.region, null))
-      supernode       = try(node.supernode, null)
-      ipv6            = try(node.ipv6, true)
-      ipv4_enabled    = try(node.ipv4_enabled, true)
-      ipv6_enabled    = try(node.ipv6_enabled, true)
+      bandwidth_tier  = try(node.bandwidth_tier, null)
+      telemetry_extra = try(node.telemetry.extra_events, [])
+      telemetry_interval = try(node.telemetry.resolution, null) == null ? null : (
+        endswith(node.telemetry.resolution, "ms") ? tonumber(trimsuffix(node.telemetry.resolution, "ms")) : tonumber(trimsuffix(node.telemetry.resolution, "s")) * 1000
+      )
+      size         = try(node.size, null)
+      region       = try(node.region, null)
+      location     = try(node.location, try(node.region, null))
+      supernode    = try(node.supernode, null)
+      ipv6         = try(node.ipv6, true)
+      ipv4_enabled = try(node.ipv4_enabled, true)
+      ipv6_enabled = try(node.ipv6_enabled, true)
       # Calculate starting index: sum of counts from all previous entries with same name
       start_index = sum(concat([for i, n in var.nodes : n.count if i < idx && n.name == node.name], [0]))
     }

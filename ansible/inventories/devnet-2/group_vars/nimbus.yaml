@@ -53,7 +53,7 @@ nimbus_container_command_extra_simple_args:
   - --log-level=DEBUG
   - --light-client-data-serve=false
   - --graffiti={{ inventory_hostname }}
-  - --telemetry-events=pq,cl
+  - --telemetry-events={{ telemetry_events }}
 nimbus_container_command_extra_bootnode_args: >-
   {{ ethereum_cl_bootnodes | map('regex_replace', '^', '--bootstrap-node=') | list }}
 

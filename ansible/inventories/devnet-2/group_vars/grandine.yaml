@@ -52,7 +52,7 @@ grandine_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --graffiti={{ inventory_hostname }}
   - --features=LogHttpRequests
-  - --telemetry-events=pq,cl
+  - --telemetry-events={{ telemetry_events }}
 
 grandine_container_validator_volumes:
   - "{{ grandine_validator_datadir }}:/validator-data"

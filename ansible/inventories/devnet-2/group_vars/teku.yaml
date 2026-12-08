@@ -40,8 +40,10 @@ teku_container_volumes:
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
 # Split so groups with higher priority (e.g. buildoor) can re-merge the base
 # args instead of replacing them wholesale.
+# Only Teku's pq-devnet-2 build implements the vote profiles; it refuses unknown flags.
+telemetry_vote_events_enabled: "{{ teku_container_image is search(':pq-devnet-2(@|$)') }}"
 teku_container_command_extra_args: >-
-  {{ teku_container_command_extra_simple_args }}
+  {{ teku_container_command_extra_simple_args + telemetry_vote_slot_args }}
 teku_container_command_extra_simple_args:
   - --network=/network-config/config.yaml
   - --genesis-state=/network-config/genesis.ssz
@@ -56,7 +58,7 @@ teku_container_command_extra_simple_args:
   - --ignore-weak-subjectivity-period-enabled
   - --rest-api-docs-enabled
   - --Xpq-leanvm-enabled
-  - --telemetry-events=pq,cl
+  - --telemetry-events={{ telemetry_events }}
 teku_validator_container_volumes:
   - "{{ teku_validator_datadir }}:/validator-data"
   - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
