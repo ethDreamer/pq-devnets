@@ -77,7 +77,9 @@ prysm_container_command_extra_simple_args:
   - --min-sync-peers=1
   - --verbosity=debug
   - --subscribe-all-subnets
-  - --telemetry-events=pq,cl
+  - --telemetry-events=pq,cl,cl-ptc,cl-attestation
+  - --telemetry-ptc-slots=6,10,18,26
+  - --telemetry-attestation-slots=4,8,16,24
   # Devnet peers are few and often share a /24, which prysm's colocation limit
   # would otherwise treat as a sybil cluster and refuse to peer with.
   - --p2p-colocation-whitelist=0.0.0.0/0,::/0
