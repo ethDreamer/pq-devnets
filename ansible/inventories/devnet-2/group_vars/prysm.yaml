@@ -46,17 +46,16 @@ prysm_container_entrypoint:
 prysm_container_command_extra_args: >-
   {{ prysm_container_command_extra_simple_args + prysm_container_command_extra_bootnode_args + prysm_container_command_subnet_args }}
 prysm_container_command_subnet_args: "{{ ['--subscribe-all-subnets'] if ethereum_node_cl_supernode_enabled | bool else [] }}"
-prysm_container_command_extra_simple_args:
+prysm_container_command_extra_simple_args: >-
+  {{ prysm_container_command_base_args + cl_vote_telemetry_sampling_args }}
+prysm_container_command_base_args:
   - --grpc-gateway-corsdomain=*
   - --chain-config-file=/network-config/config.yaml
   - --genesis-state=/network-config/genesis.ssz
   - --contract-deployment-block={{ ethereum_network_deposit_contract_block }}
   - --min-sync-peers=1
   - --verbosity=debug
-  - --telemetry-events=pq,cl,cl-ptc,cl-attestation
-  # Sample the same signed vote slots on every participating node (zero-based).
-  - --telemetry-ptc-slots=6,10,18,26
-  - --telemetry-attestation-slots=4,8,16,24
+  - --telemetry-events=pq,cl{{ cl_vote_telemetry_event_suffix }}
   # Devnet peers are few and often share a /24, which prysm's colocation limit
   # would otherwise treat as a sybil cluster and refuse to peer with.
   - --p2p-colocation-whitelist=0.0.0.0/0,::/0

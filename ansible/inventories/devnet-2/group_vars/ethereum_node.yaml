@@ -10,6 +10,17 @@ ethereum_el_bootnodes: >-
       hostvars[primary_bootnode]['ethereum_node_fact_discovery_el_enr']]
      | reject('equalto', '') | list }}
 
+# Use the Terraform inventory network name and guard against transport images
+# substituted into the baseline inventory.
+cl_vote_telemetry_enabled: >-
+  {{ ethereum_network_name == 'pq-devnet-2'
+     and vars[ethereum_node_cl ~ '_container_image'] is not search(':pq-devnet-2-(waggle|wap)([-@]|$)') }}
+cl_vote_telemetry_event_suffix: "{{ ',cl-ptc,cl-attestation' if cl_vote_telemetry_enabled | bool else '' }}"
+# Both profiles sample zero-based slots of the signed vote.
+cl_vote_telemetry_sampling_args: >-
+  {{ ['--telemetry-ptc-slots=6,10,18,26', '--telemetry-attestation-slots=4,8,16,24']
+     if cl_vote_telemetry_enabled | bool else [] }}
+
 ethereum_node_xatu_sentry_enabled: true
 
 # role: ethpandaops.general.xatu_sentry

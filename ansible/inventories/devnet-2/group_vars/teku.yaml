@@ -42,7 +42,9 @@ teku_container_volumes:
 # args instead of replacing them wholesale.
 teku_container_command_extra_args: >-
   {{ teku_container_command_extra_simple_args }}
-teku_container_command_extra_simple_args:
+teku_container_command_extra_simple_args: >-
+  {{ teku_container_command_base_args + cl_vote_telemetry_sampling_args }}
+teku_container_command_base_args:
   - --network=/network-config/config.yaml
   - --genesis-state=/network-config/genesis.ssz
   - --p2p-discovery-bootnodes={{ ethereum_cl_bootnodes | join(',') }}
@@ -56,10 +58,7 @@ teku_container_command_extra_simple_args:
   - --ignore-weak-subjectivity-period-enabled
   - --rest-api-docs-enabled
   - --Xpq-leanvm-enabled
-  - --telemetry-events=pq,cl,cl-ptc,cl-attestation
-  # Sample the same signed vote slots on every participating node (zero-based).
-  - --telemetry-ptc-slots=6,10,18,26
-  - --telemetry-attestation-slots=4,8,16,24
+  - --telemetry-events=pq,cl{{ cl_vote_telemetry_event_suffix }}
 teku_validator_container_volumes:
   - "{{ teku_validator_datadir }}:/validator-data"
   - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
